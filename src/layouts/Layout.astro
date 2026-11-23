@@ -1,4 +1,5 @@
 ---
+import { getOgImageMeta } from '../utils/ogImage';
 import PWAInstallPrompt from '../components/PWAInstallPrompt.astro';
 import { cn } from "@/lib/utils";
 
@@ -35,14 +36,27 @@ const lang = Astro.url.pathname.startsWith('/zh-cn') ? 'zh-cn' : 'zh-tw';
     <meta name="description" content={description} />
     <meta property="og:title" content={title.includes('|') ? title.split('|')[0].trim() : (title.includes('-') ? title.split('-')[0].trim() : title)} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={image} />
+    {(() => {
+      const resolvedImg = image && image.trim() ? image.trim() : '/og-image.png';
+      const absImg = new URL(resolvedImg, Astro.site ?? Astro.url).toString();
+      const ogMeta = getOgImageMeta(resolvedImg);
+      return (
+        <>
+          <meta property="og:image" content={absImg} />
+          <meta property="og:image:secure_url" content={absImg} />
+          <meta property="og:image:type" content={ogMeta.type} />
+          <meta property="og:image:width" content={String(ogMeta.width)} />
+          <meta property="og:image:height" content={String(ogMeta.height)} />
+        </>
+      );
+    })()}
     <meta property="og:url" content={url} />
     <meta property="og:type" content="website" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta property="twitter:title" content={title} />
-    <meta property="twitter:description" content={description} />
-    <meta property="twitter:image" content={image} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL(image && image.trim() ? image.trim() : '/og-image.png', Astro.site ?? Astro.url).toString()} />
 
     <script type="application/ld+json">
       {
